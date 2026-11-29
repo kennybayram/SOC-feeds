@@ -1,6 +1,6 @@
 # SOC-FEEDS
 
-> **Live Statistics:** 🌐 IP: `40,866` | 🗂️ Domain: `16,076` | 🔗 URL: `42,643` | 🔑 Hash: `538,258`
+> **Live Statistics:** 🌐 IP: `38,778` | 🗂️ Domain: `16,111` | 🔗 URL: `42,691` | 🔑 Hash: `538,264`
 
 ## 🛡️ Real-Time Open-Source Threat Intelligence & IoC Aggregator
 
