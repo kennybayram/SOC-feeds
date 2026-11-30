@@ -1,6 +1,6 @@
 # SOC-FEEDS
 
-> **Live Statistics:** 🌐 IP: `38,718` | 🗂️ Domain: `15,944` | 🔗 URL: `42,485` | 🔑 Hash: `538,249`
+> **Live Statistics:** 🌐 IP: `38,647` | 🗂️ Domain: `15,903` | 🔗 URL: `42,504` | 🔑 Hash: `538,251`
 
 ## 🛡️ Real-Time Open-Source Threat Intelligence & IoC Aggregator
 
@@ -188,3 +188,16 @@ generation remains unchanged.
 are not silently treated as active sources: their machine-readable exports/reports must be
 provided and their exact formats integrated separately. The SOCRadar information page alone
 is not a verified feed endpoint, and Shadowserver report access may require an authorized account.
+
+
+## ThreatDefence Exposure IP Engelleme Feed'i
+
+`fetch_threats.py`, ThreatDefence `exposure/consoles.csv` kaynağındaki `address` sütununu her çalışmada indirir. Geçerli IPv4 adresleri için framework, port, ülke, `last_seen`, `honeypot`, whitelist veya global-routability filtresi uygulanmaz. Aynı IP farklı portlarda tekrar ederse tek satıra indirilir.
+
+- `AI_EXPOSURE_BLOCK.txt`: Exposure CSV'sindeki tüm benzersiz geçerli IPv4 adresleri (Sophos IP feed formatı: satır başına tek IP).
+- `AI_FRAMEWORK_BLOCK.txt`: Exposure IP'leri ile mevcut AI framework IOC IP'lerinin birleşimi.
+- GitHub Actions: 5 dakikada bir otomatik güncelleme ve manuel `workflow_dispatch`; güncellenen tüm dosyaları `git add -A` ile commit eder.
+
+Kaynak: https://raw.githubusercontent.com/ThreatDefence/agentic-attack-detections/main/exposure/consoles.csv
+
+Not: Bu feed, kaynağın Exposure olarak işaretlediği tüm IP'leri engeller. Kaynakta yer alan adresler hizmetlerin internete açık uçlarıdır; tamamının zararlı olduğu anlamına gelmez. Bu listenin tamamını Sophos'ta engellemek erişim kesintilerine neden olabilir.
