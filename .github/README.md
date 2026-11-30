@@ -188,3 +188,16 @@ generation remains unchanged.
 are not silently treated as active sources: their machine-readable exports/reports must be
 provided and their exact formats integrated separately. The SOCRadar information page alone
 is not a verified feed endpoint, and Shadowserver report access may require an authorized account.
+
+
+## ThreatDefence Exposure IP Engelleme Feed'i
+
+`fetch_threats.py`, ThreatDefence `exposure/consoles.csv` kaynağındaki `address` sütununu her çalışmada indirir. Framework, port, ülke, `last_seen` veya `honeypot` filtresi uygulamaz; CSV'deki tüm benzersiz ve global IPv4 adreslerini alır.
+
+- `AI_EXPOSURE_BLOCK.txt`: ThreatDefence Exposure kaynağındaki tüm benzersiz global IPv4 adresleri (Sophos IP feed formatı: satır başına tek IP).
+- `AI_FRAMEWORK_BLOCK.txt`: Exposure IP'leri ile mevcut AI framework IOC IP'lerinin birleşimi.
+- GitHub Actions: 5 dakikada bir otomatik güncelleme ve manuel `workflow_dispatch`.
+
+Kaynak: https://raw.githubusercontent.com/ThreatDefence/agentic-attack-detections/main/exposure/consoles.csv
+
+Not: Bu feed, kaynağın Exposure olarak işaretlediği tüm IP'leri engeller. Kaynakta yer alan adresler hizmetlerin internete açık uçlarıdır; tamamının zararlı olduğu anlamına gelmez. Bu listenin tamamını Sophos'ta engellemek erişim kesintilerine neden olabilir.

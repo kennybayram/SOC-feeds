@@ -297,6 +297,80 @@ def fetch_ai_framework_blocklist():
         if not os.path.exists(OUTPUT_AI_FRAMEWORK):
             open(OUTPUT_AI_FRAMEWORK, "w", encoding="utf-8").close()
 
+
+def fetch_threatdefence_exposure_blocklist():
+    """
+    ThreatDefence exposure/consoles.csv içindeki TÜM benzersiz, global IPv4
+    adreslerini alır. Framework, honeypot, port veya last_seen filtresi YOKTUR.
+    Kaynağın tüm IP'leri AI_EXPOSURE_BLOCK.txt dosyasına yazılır; ayrıca mevcut
+    AI_FRAMEWORK_BLOCK.txt ile birleştirilerek tek Sophos feed'i oluşturulur.
+    """
+    source_url = (
+        "https://raw.githubusercontent.com/ThreatDefence/"
+        "agentic-attack-detections/main/exposure/consoles.csv"
+    )
+    exposure_ips = set()
+    print("[*] ThreatDefence Exposure: CSV'deki TÜM IP adresleri alınıyor...")
+    try:
+        headers = {
+            "User-Agent": "SOC-feeds/2.0 (+https://github.com/kennybayram/SOC-feeds)",
+            "Accept": "text/csv,text/plain,*/*",
+        }
+        response = requests.get(source_url, headers=headers, timeout=90)
+        response.raise_for_status()
+        response.encoding = response.apparent_encoding or "utf-8"
+        reader = csv.DictReader(io.StringIO(response.text))
+        if not reader.fieldnames or "address" not in reader.fieldnames:
+            raise ValueError("Exposure CSV içinde 'address' sütunu bulunamadı")
+
+        rows_seen = 0
+        for row in reader:
+            rows_seen += 1
+            raw_ip = (row.get("address") or "").strip()
+            try:
+                parsed = ipaddress.ip_address(raw_ip)
+            except ValueError:
+                continue
+            # Sophos IP feed'ine yalnızca internette yönlendirilebilir IPv4 ekle.
+            # CSV'deki framework/honeypot/tarih/port alanlarıyla eleme yapılmaz.
+            if parsed.version == 4 and parsed.is_global:
+                exposure_ips.add(str(parsed))
+
+        if not exposure_ips:
+            raise ValueError("CSV indirildi ancak geçerli global IPv4 bulunamadı; eski feed korunuyor")
+
+        def ip_sort(value):
+            return int(ipaddress.ip_address(value))
+
+        with open("AI_EXPOSURE_BLOCK.txt", "w", encoding="utf-8", newline="\n") as f:
+            for ip in sorted(exposure_ips, key=ip_sort):
+                f.write(ip + "\n")
+
+        # Önceki AI IOC feed'indeki IP'leri koru; exposure IP'lerinin tamamını ekle.
+        combined = set(exposure_ips)
+        if os.path.exists(OUTPUT_AI_FRAMEWORK):
+            with open(OUTPUT_AI_FRAMEWORK, "r", encoding="utf-8") as f:
+                for line in f:
+                    candidate = line.strip().split()[0] if line.strip() else ""
+                    try:
+                        parsed = ipaddress.ip_address(candidate)
+                    except ValueError:
+                        continue
+                    if parsed.version == 4 and parsed.is_global:
+                        combined.add(str(parsed))
+
+        with open(OUTPUT_AI_FRAMEWORK, "w", encoding="utf-8", newline="\n") as f:
+            for ip in sorted(combined, key=ip_sort):
+                f.write(ip + "\n")
+
+        print(f"[+] ThreatDefence Exposure başarılı: {rows_seen} CSV satırı, {len(exposure_ips)} benzersiz IP")
+        print(f"[+] AI_FRAMEWORK_BLOCK toplam: {len(combined)} benzersiz IP (Exposure + mevcut AI IOC)")
+    except Exception as e:
+        print(f"[-] ThreatDefence Exposure alınamadı; mevcut AI_FRAMEWORK_BLOCK korunuyor: {e}")
+        if not os.path.exists("AI_EXPOSURE_BLOCK.txt"):
+            open("AI_EXPOSURE_BLOCK.txt", "w", encoding="utf-8").close()
+
+
 def update_readme_stats():
     readme_path = "README.md"
     if not os.path.exists(readme_path):
@@ -348,4 +422,5 @@ def save_outputs():
 if __name__ == "__main__":
     fetch_feeds()
     fetch_ai_framework_blocklist()
+    fetch_threatdefence_exposure_blocklist()
     save_outputs()
