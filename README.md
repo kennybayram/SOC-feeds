@@ -1,6 +1,6 @@
 # SOC-FEEDS
 
-> **Live Statistics:** 🌐 IP: `38,801` | 🗂️ Domain: `15,948` | 🔗 URL: `42,492` | 🔑 Hash: `538,249` | 🤖 AI Agent IOC: `89` | 🧠 AI Exposure: `7,498`
+> **Live Statistics:** 🌐 IP: `—` | 🗂️ Domain: `—` | 🔗 URL: `—` | 🔑 Hash: `—` | 🤖 AI Agent IOC: `—` | 🧠 AI Exposure: `—`
 
 ## 🛡️ Real-Time Open-Source Threat Intelligence & IoC Aggregator
 
@@ -162,7 +162,7 @@ Alusta kokoaa reaaliaikaista dataa johtavista globaaleista ja virallisista tieto
 
 ---
 
-## 🤖 AI Agent & Exposure Feeds (Sophos IPv4)
+## 🤖 AI Agent & Exposure Feeds
 
 SOC-feeds ayrıca yapay zekâ ajanlarıyla ilişkili tehdit göstergelerini ve internete açık AI servis uçlarını ayrı TXT listelerinde yayımlar. Üstteki **Live Statistics** satırında AI Agent IOC kaynağından seçilen kayıtların ve Exposure listesindeki benzersiz IPv4 adreslerinin sayısı da gösterilir; sayılar her başarılı GitHub Actions güncellemesinde TXT dosyalarından yeniden hesaplanır.
 
@@ -171,11 +171,11 @@ SOC-feeds ayrıca yapay zekâ ajanlarıyla ilişkili tehdit göstergelerini ve i
 | [`AI_FRAMEWORK_BLOCK.txt`](AI_FRAMEWORK_BLOCK.txt) | ThreatDefence agentic-attack-detections IOC kaynağından seçilen AI agent/framework IPv4 kayıtları ile Exposure listesinin birleştirilmiş hâli. |
 | [`AI_EXPOSURE_BLOCK.txt`](AI_EXPOSURE_BLOCK.txt) | ThreatDefence Exposure CSV'sindeki tüm benzersiz, geçerli IPv4 adresleri; framework, port, honeypot veya son görülme filtresi uygulanmaz. |
 
-Bu listeler Sophos'un harici IPv4 feed formatına uygundur. Exposure kayıtları internete açık servisleri gösterir; her adresin kötü amaçlı olduğu anlamına gelmez. Tamamını engellemek ilgili servislere erişimi kesebilir.
+Exposure kayıtları internete açık servisleri gösterir; her adresin kötü amaçlı olduğu anlamına gelmez. Tamamını engellemek ilgili servislere erişimi kesebilir.
 
 ---
 
-## AI_FRAMEWORK_BLOCK (Sophos IPv4 Feed)
+## AI_FRAMEWORK_BLOCK
 
 `AI_FRAMEWORK_BLOCK.txt` is generated automatically by `fetch_threats.py` from the public
 ThreatDefence `agentic-attack-detections` IOC CSV:
@@ -189,8 +189,7 @@ The collector includes only records where:
 - `review_by` is present and has not expired;
 - the value is a globally routable IPv4 address.
 
-The output contains one IPv4 address per line, without comments or metadata, for use as a
-Sophos IPv4 third-party threat feed:
+The output contains one IPv4 address per line, without comments or metadata, as a plain-text IPv4 indicator list:
 
 `https://raw.githubusercontent.com/kennybayram/SOC-feeds/main/AI_FRAMEWORK_BLOCK.txt`
 
@@ -203,14 +202,14 @@ provided and their exact formats integrated separately. The SOCRadar information
 is not a verified feed endpoint, and Shadowserver report access may require an authorized account.
 
 
-## ThreatDefence Exposure IP Engelleme Feed'i
+## ThreatDefence Exposure IP Listesi
 
 `fetch_threats.py`, ThreatDefence `exposure/consoles.csv` kaynağındaki `address` sütununu her çalışmada indirir. Geçerli IPv4 adresleri için framework, port, ülke, `last_seen`, `honeypot`, whitelist veya global-routability filtresi uygulanmaz. Aynı IP farklı portlarda tekrar ederse tek satıra indirilir.
 
-- `AI_EXPOSURE_BLOCK.txt`: Exposure CSV'sindeki tüm benzersiz geçerli IPv4 adresleri (Sophos IP feed formatı: satır başına tek IP).
+- `AI_EXPOSURE_BLOCK.txt`: Exposure CSV'sindeki tüm benzersiz geçerli IPv4 adresleri (satır başına tek IP).
 - `AI_FRAMEWORK_BLOCK.txt`: Exposure IP'leri ile mevcut AI framework IOC IP'lerinin birleşimi.
 - GitHub Actions: 5 dakikada bir otomatik güncelleme ve manuel `workflow_dispatch`; güncellenen tüm dosyaları `git add -A` ile commit eder.
 
 Kaynak: https://raw.githubusercontent.com/ThreatDefence/agentic-attack-detections/main/exposure/consoles.csv
 
-Not: Bu feed, kaynağın Exposure olarak işaretlediği tüm IP'leri engeller. Kaynakta yer alan adresler hizmetlerin internete açık uçlarıdır; tamamının zararlı olduğu anlamına gelmez. Bu 
+Not: Kaynakta yer alan adresler hizmetlerin internete açık uçlarıdır; tamamının zararlı olduğu anlamına gelmez. Listeyi güvenlik politikalarına eklemek ilgili hizmetlere erişimi kesebilir.
