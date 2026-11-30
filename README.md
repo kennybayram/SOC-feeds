@@ -1,6 +1,26 @@
 # SOC-FEEDS
 
-> **Live Statistics:** 🌐 IP: `38,773` | 🗂️ Domain: `15,948` | 🔗 URL: `42,492` | 🔑 Hash: `538,249`
+> **Feed güncelleme sıklığı:** GitHub Actions her 5 dakikada bir çalışır.
+>
+> [![Son commit](https://img.shields.io/github/last-commit/kennybayram/SOC-feeds?label=son%20g%C3%BCncelleme)](https://github.com/kennybayram/SOC-feeds/commits/main/)
+> [![Actions durumu](https://img.shields.io/github/actions/workflow/status/kennybayram/SOC-feeds/main.yml?branch=main&label=feed%20g%C3%BCncelleme)](https://github.com/kennybayram/SOC-feeds/actions/workflows/main.yml)
+
+## 📊 Feed Dosyaları
+
+Aşağıdaki bağlantılar depodaki güncel TXT dosyalarını açar. IP feed'lerinde her satır bir kayıt/adres olacak şekilde tutulur; `AI_EXPOSURE_BLOCK.txt` ve `AI_FRAMEWORK_BLOCK.txt` mükerrer IP'leri tekilleştirir.
+
+| TXT dosyası | İçerik | Dosyayı aç |
+|---|---|---|
+| `threat_ip.txt` | Birleştirilmiş tehdit IP listesi | [Görüntüle](threat_ip.txt) |
+| `AI_EXPOSURE_BLOCK.txt` | ThreatDefence Exposure kaynağındaki benzersiz IPv4 adresleri | [Görüntüle](AI_EXPOSURE_BLOCK.txt) |
+| `AI_FRAMEWORK_BLOCK.txt` | AI framework IOC ve Exposure IPv4 birleşimi | [Görüntüle](AI_FRAMEWORK_BLOCK.txt) |
+| `threat_domain.txt` | Zararlı domain listesi | [Görüntüle](threat_domain.txt) |
+| `threat_url.txt` | Zararlı URL listesi | [Görüntüle](threat_url.txt) |
+| `threat_hash.txt` | Zararlı dosya hash listesi | [Görüntüle](threat_hash.txt) |
+
+**Kayıt sayısı ve güncellik:** Her TXT bağlantısını açtığında GitHub dosyanın mevcut sürümünü ve satır numaralarını gösterir. Sayfanın üstündeki **Son güncelleme** rozeti depoya yapılan son başarılı commit zamanını gösterir; bu zaman yalnızca feed dosyaları değiştiğinde ilerler.
+
+> **Önemli teknik not:** Sadece `README.md` kullanarak TXT dosyalarının satır/IP sayılarını otomatik hesaplatmak mümkün değildir; Markdown kendi başına dosya okuyup sayım yapamaz. Bu nedenle burada yanıltıcı veya sabit sayılar gösterilmiyor. README'de her dosyanın IP sayısının otomatik görünmesi için GitHub Actions iş akışına ayrıca sayım ve README güncelleme adımı eklenmelidir.
 
 ## 🛡️ Real-Time Open-Source Threat Intelligence & IoC Aggregator
 
@@ -158,7 +178,7 @@ Alusta kokoaa reaaliaikaista dataa johtavista globaaleista ja virallisista tieto
 * **Professional Profile:** [LinkedIn - Kenan Bayram](https://www.linkedin.com/in/kennybayram)
 
 ---
-*Note: Statistics values above are automatically updated in real-time via python execution.*
+*Not: Güncelleme rozeti GitHub deposundaki son commit zamanını gösterir; dosya sayımları için ayrıca otomatik README üretim adımı gerekir.*
 
 ---
 
