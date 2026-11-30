@@ -12,6 +12,7 @@ OUTPUT_DOMAIN = "threat_domain.txt"
 OUTPUT_URL = "threat_url.txt"
 OUTPUT_HASH = "threat_hash.txt"
 OUTPUT_AI_FRAMEWORK = "AI_FRAMEWORK_BLOCK.txt"
+ai_agent_count = 0
 
 WHITELIST_IPS = {"127.0.0.1", "8.8.8.8", "8.8.4.4", "1.1.1.1", "1.0.0.1", "9.9.9.9"}
 WHITELIST_DOMAINS = {
@@ -206,6 +207,7 @@ def fetch_feeds():
 
 
 def fetch_ai_framework_blocklist():
+    global ai_agent_count
     """
     ThreatDefence agentic-attack-detections IOC CSV kaynağından
     ARTEX, PentAGI ve CyberStrikeAI ile ilişkilendirilmiş IPv4
@@ -282,6 +284,7 @@ def fetch_ai_framework_blocklist():
             framework_ips.add(str(parsed_ip))
 
         # Sophos için: yalnızca bir IPv4 adresi / satır; yorum veya başlık yok.
+        ai_agent_count = len(framework_ips)
         with open(OUTPUT_AI_FRAMEWORK, "w", encoding="utf-8", newline="\n") as f:
             for ip in sorted(framework_ips, key=lambda x: int(ipaddress.ip_address(x))):
                 f.write(ip + "\n")
@@ -383,9 +386,25 @@ def update_readme_stats():
     with open(readme_path, "r", encoding="utf-8") as f:
         content = f.read()
 
-    stats_block = f"\n\n> **Live Statistics:** 🌐 IP: `{len(ips):,}` | 🗂️ Domain: `{len(domains):,}` | 🔗 URL: `{len(urls):,}` | 🔑 Hash: `{len(hashes):,}`"
+    def count_feed_records(filename):
+        """Count non-empty, non-comment records in a generated feed file."""
+        try:
+            with open(filename, "r", encoding="utf-8") as feed_file:
+                return sum(
+                    1 for line in feed_file
+                    if line.strip() and not line.lstrip().startswith("#")
+                )
+        except OSError:
+            return 0
 
-    content = re.sub(r"\n\n> \*\*Live Statistics:\*\*.*", "", content)
+    ai_exposure_count = count_feed_records("AI_EXPOSURE_BLOCK.txt")
+    stats_block = (
+        f"\n\n> **Live Statistics:** 🌐 IP: `{len(ips):,}` | 🗂️ Domain: `{len(domains):,}` "
+        f"| 🔗 URL: `{len(urls):,}` | 🔑 Hash: `{len(hashes):,}` "
+        f"| 🤖 AI Agent IOC: `{ai_agent_count:,}` | 🧠 AI Exposure: `{ai_exposure_count:,}`"
+    )
+
+    content = re.sub(r"\n\n> \*\*Live Statistics:\*\*[^\n]*", "", content)
     content = content.replace("# SOC-FEEDS", f"# SOC-FEEDS{stats_block}")
 
     with open(readme_path, "w", encoding="utf-8") as f:
