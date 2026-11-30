@@ -158,58 +158,49 @@ Alusta kokoaa reaaliaikaista dataa johtavista globaaleista ja virallisista tieto
 * **Professional Profile:** [LinkedIn - Kenan Bayram](https://www.linkedin.com/in/kennybayram)
 
 ---
-*Note: Statistics are recalculated from the generated TXT feeds on each successful GitHub Actions run (scheduled every 5 minutes). They update after the workflow commits the refreshed files.*
+*Note: Statistics are recalculated from the generated TXT files after each successful GitHub Actions run. The workflow is scheduled every 5 minutes; this is periodic updating, not continuous real-time execution.*
 
 ---
 
 ## 🤖 AI Agent & Exposure Feeds
 
-SOC-feeds ayrıca yapay zekâ ajanlarıyla ilişkili tehdit göstergelerini ve internete açık AI servis uçlarını ayrı TXT listelerinde yayımlar. Üstteki **Live Statistics** satırında AI Agent IOC kaynağından seçilen kayıtların ve Exposure listesindeki benzersiz IPv4 adreslerinin sayısı da gösterilir; sayılar her başarılı GitHub Actions güncellemesinde TXT dosyalarından yeniden hesaplanır.
+SOC-feeds ayrıca yapay zekâ ajanları ve AI servisleriyle ilişkili tehdit göstergelerini iki ayrı TXT listesinde yayımlar. Üstteki **Live Statistics** satırında bu listelerin kayıt sayıları da gösterilir. Sayaçlar, GitHub Actions başarılı çalıştığında oluşturulan TXT dosyalarından yeniden hesaplanır.
 
 | TXT dosyası | İçerik |
 |---|---|
-| [`AI_FRAMEWORK_BLOCK.txt`](AI_FRAMEWORK_BLOCK.txt) | ThreatDefence agentic-attack-detections IOC kaynağından seçilen AI agent/framework IPv4 kayıtları ile Exposure listesinin birleştirilmiş hâli. |
-| [`AI_EXPOSURE_BLOCK.txt`](AI_EXPOSURE_BLOCK.txt) | ThreatDefence Exposure CSV'sindeki tüm benzersiz, geçerli IPv4 adresleri; framework, port, honeypot veya son görülme filtresi uygulanmaz. |
+| [`AI_FRAMEWORK_BLOCK.txt`](AI_FRAMEWORK_BLOCK.txt) | ThreatDefence `agentic-attack-detections` IOC kaynağından seçilen AI agent/framework IPv4 göstergeleri ile Exposure listesindeki adreslerin birleşimi. |
+| [`AI_EXPOSURE_BLOCK.txt`](AI_EXPOSURE_BLOCK.txt) | ThreatDefence Exposure CSV dosyasındaki tüm benzersiz ve geçerli IPv4 adresleri. Framework, port, ülke, `last_seen`, honeypot veya global-routability filtresi uygulanmaz. |
 
-Exposure kayıtları internete açık servisleri gösterir; her adresin kötü amaçlı olduğu anlamına gelmez. Tamamını engellemek ilgili servislere erişimi kesebilir.
+### AI Framework IOC Kaynağı
 
----
-
-## AI_FRAMEWORK_BLOCK
-
-`AI_FRAMEWORK_BLOCK.txt` is generated automatically by `fetch_threats.py` from the public
-ThreatDefence `agentic-attack-detections` IOC CSV:
+`AI_FRAMEWORK_BLOCK.txt` dosyasının IOC bölümü, ThreatDefence tarafından yayımlanan aşağıdaki açık CSV kaynağından alınır:
 
 `https://raw.githubusercontent.com/ThreatDefence/agentic-attack-detections/main/iocs/indicators.csv`
 
-The collector includes only records where:
-- `type` is `ipv4`;
-- `confidence` is `medium` or `high`;
-- `framework` contains `artex`, `pentagi`, or `cyberstrikeai`;
-- `review_by` is present and has not expired;
-- the value is a globally routable IPv4 address.
+Toplayıcı bu kaynaktan yalnızca şu koşulları sağlayan kayıtları seçer:
+- `type` değeri `ipv4` olmalıdır.
+- `confidence` değeri `medium` veya `high` olmalıdır.
+- `framework` alanı `artex`, `pentagi` veya `cyberstrikeai` ifadelerinden birini içermelidir.
+- `review_by` alanı bulunmalı ve süresi dolmamış olmalıdır.
+- Değer geçerli, global olarak yönlendirilebilir bir IPv4 adresi olmalıdır.
 
-The output contains one IPv4 address per line, without comments or metadata, as a plain-text IPv4 indicator list:
+Dosyada her satırda tek bir IPv4 adresi bulunur. IOC kaynağına ait seçim ölçütleri yalnızca bu IOC bölümüne uygulanır; Exposure CSV'si için aşağıdaki ayrı kurallar geçerlidir.
 
-`https://raw.githubusercontent.com/kennybayram/SOC-feeds/main/AI_FRAMEWORK_BLOCK.txt`
+### AI Exposure Kaynağı
 
-The existing `threat_ip.txt`, `threat_domain.txt`, `threat_url.txt`, and `threat_hash.txt`
-generation remains unchanged.
+`AI_EXPOSURE_BLOCK.txt`, ThreatDefence `exposure/consoles.csv` kaynağındaki `address` sütunundan oluşturulur:
 
-**Source note:** This integration uses the public ThreatDefence CSV. SOCRadar and Shadowserver
-are not silently treated as active sources: their machine-readable exports/reports must be
-provided and their exact formats integrated separately. The SOCRadar information page alone
-is not a verified feed endpoint, and Shadowserver report access may require an authorized account.
+`https://raw.githubusercontent.com/ThreatDefence/agentic-attack-detections/main/exposure/consoles.csv`
 
+- Kaynaktaki tüm geçerli IPv4 adresleri alınır.
+- Aynı IP farklı portlarda tekrarlanıyorsa tek satıra indirilir.
+- Framework, port, ülke, `last_seen`, honeypot, whitelist veya global-routability filtresi uygulanmaz.
+- `AI_FRAMEWORK_BLOCK.txt`, seçilmiş AI framework IOC adresleri ile Exposure adreslerinin birleşimini içerir.
 
-## ThreatDefence Exposure IP Listesi
+### Güncelleme
 
-`fetch_threats.py`, ThreatDefence `exposure/consoles.csv` kaynağındaki `address` sütununu her çalışmada indirir. Geçerli IPv4 adresleri için framework, port, ülke, `last_seen`, `honeypot`, whitelist veya global-routability filtresi uygulanmaz. Aynı IP farklı portlarda tekrar ederse tek satıra indirilir.
+GitHub Actions iş akışı beş dakikada bir zamanlanır ve ayrıca manuel olarak başlatılabilir (`workflow_dispatch`). Başarılı çalışmada TXT listeleri yenilenir ve Live Statistics sayaçları dosyalardaki kayıt sayılarına göre güncellenir.
 
-- `AI_EXPOSURE_BLOCK.txt`: Exposure CSV'sindeki tüm benzersiz geçerli IPv4 adresleri (satır başına tek IP).
-- `AI_FRAMEWORK_BLOCK.txt`: Exposure IP'leri ile mevcut AI framework IOC IP'lerinin birleşimi.
-- GitHub Actions: 5 dakikada bir otomatik güncelleme ve manuel `workflow_dispatch`; güncellenen tüm dosyaları `git add -A` ile commit eder.
+**Kaynak ve kapsam notu:** Bu bölümde belirtilen iki ThreatDefence CSV kaynağı kullanılır. SOCRadar veya Shadowserver bu entegrasyonda etkin veri kaynağı olarak gösterilmez; bunların makinece okunabilir dışa aktarımları ayrıca sağlanıp entegre edilmelidir.
 
-Kaynak: https://raw.githubusercontent.com/ThreatDefence/agentic-attack-detections/main/exposure/consoles.csv
-
-Not: Kaynakta yer alan adresler hizmetlerin internete açık uçlarıdır; tamamının zararlı olduğu anlamına gelmez. Listeyi güvenlik politikalarına eklemek ilgili hizmetlere erişimi kesebilir.
+**Veri niteliği notu:** Exposure listesi internete açık AI servis uçlarını gösterir; listedeki her adresin kötü amaçlı olduğu anlamına gelmez.
