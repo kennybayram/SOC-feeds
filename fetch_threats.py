@@ -2,6 +2,7 @@ import os
 import re
 import csv
 import io
+import ipaddress
 import requests
 from datetime import datetime, timezone
 from collections import defaultdict
@@ -10,6 +11,7 @@ OUTPUT_IP = "threat_ip.txt"
 OUTPUT_DOMAIN = "threat_domain.txt"
 OUTPUT_URL = "threat_url.txt"
 OUTPUT_HASH = "threat_hash.txt"
+OUTPUT_AI_FRAMEWORK = "AI_FRAMEWORK_BLOCK.txt"
 
 WHITELIST_IPS = {"127.0.0.1", "8.8.8.8", "8.8.4.4", "1.1.1.1", "1.0.0.1", "9.9.9.9"}
 WHITELIST_DOMAINS = {
@@ -202,6 +204,99 @@ def fetch_feeds():
         except Exception as e:
             print(f"[-] Hata ({source_name}): {e}")
 
+
+def fetch_ai_framework_blocklist():
+    """
+    ThreatDefence agentic-attack-detections IOC CSV kaynağından
+    ARTEX, PentAGI ve CyberStrikeAI ile ilişkilendirilmiş IPv4
+    göstergelerini toplar.
+
+    Yalnızca:
+      - type=ipv4
+      - confidence=medium/high
+      - review_by tarihi geçmemiş
+      - framework alanında hedef frameworklerden biri bulunan
+    kayıtlar alınır.
+    """
+    source_url = (
+        "https://raw.githubusercontent.com/ThreatDefence/"
+        "agentic-attack-detections/main/iocs/indicators.csv"
+    )
+    target_frameworks = {"artex", "pentagi", "cyberstrikeai"}
+    framework_ips = set()
+    today = datetime.now(timezone.utc).date()
+
+    print("[*] ARTEX / PentAGI / CyberStrikeAI IP göstergeleri alınıyor...")
+
+    try:
+        headers = {
+            "User-Agent": "SOC-feeds/1.0",
+            "Accept": "text/csv,text/plain,*/*",
+        }
+        response = requests.get(source_url, headers=headers, timeout=45)
+        response.raise_for_status()
+
+        reader = csv.DictReader(io.StringIO(response.text))
+        required_columns = {"type", "value", "confidence", "review_by", "framework"}
+        if not reader.fieldnames or not required_columns.issubset(set(reader.fieldnames)):
+            raise ValueError(
+                "Kaynak CSV beklenen sütunları içermiyor: "
+                + ", ".join(sorted(required_columns))
+            )
+
+        for row in reader:
+            if (row.get("type") or "").strip().lower() != "ipv4":
+                continue
+
+            confidence = (row.get("confidence") or "").strip().lower()
+            if confidence not in {"medium", "high"}:
+                continue
+
+            framework_tokens = set(
+                re.findall(r"[a-z0-9]+", (row.get("framework") or "").lower())
+            )
+            if not (framework_tokens & target_frameworks):
+                continue
+
+            # Kaynağın review_by tarihi dolu ve henüz geçerli olmalı.
+            review_by = (row.get("review_by") or "").strip()
+            if not review_by:
+                continue
+            try:
+                if datetime.strptime(review_by, "%Y-%m-%d").date() < today:
+                    continue
+            except ValueError:
+                continue
+
+            value = (row.get("value") or "").strip()
+            try:
+                parsed_ip = ipaddress.ip_address(value)
+            except ValueError:
+                continue
+
+            if parsed_ip.version != 4 or not parsed_ip.is_global:
+                continue
+            if str(parsed_ip) in WHITELIST_IPS:
+                continue
+
+            framework_ips.add(str(parsed_ip))
+
+        # Sophos için: yalnızca bir IPv4 adresi / satır; yorum veya başlık yok.
+        with open(OUTPUT_AI_FRAMEWORK, "w", encoding="utf-8", newline="\n") as f:
+            for ip in sorted(framework_ips, key=lambda x: int(ipaddress.ip_address(x))):
+                f.write(ip + "\n")
+
+        print(
+            f"[+] AI_FRAMEWORK_BLOCK hazır: {len(framework_ips)} IPv4 "
+            f"(kaynak: ThreatDefence IOC CSV)"
+        )
+    except Exception as e:
+        # Kaynak geçici olarak erişilemezse var olan dosyayı boşaltma;
+        # mevcut son başarılı feed korunur.
+        print(f"[-] AI framework kaynağı alınamadı: {e}")
+        if not os.path.exists(OUTPUT_AI_FRAMEWORK):
+            open(OUTPUT_AI_FRAMEWORK, "w", encoding="utf-8").close()
+
 def update_readme_stats():
     readme_path = "README.md"
     if not os.path.exists(readme_path):
@@ -252,4 +347,5 @@ def save_outputs():
 
 if __name__ == "__main__":
     fetch_feeds()
+    fetch_ai_framework_blocklist()
     save_outputs()

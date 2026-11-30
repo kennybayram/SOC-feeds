@@ -159,3 +159,32 @@ Alusta kokoaa reaaliaikaista dataa johtavista globaaleista ja virallisista tieto
 
 ---
 *Note: Statistics values above are automatically updated in real-time via python execution.*
+
+---
+
+## AI_FRAMEWORK_BLOCK (Sophos IPv4 Feed)
+
+`AI_FRAMEWORK_BLOCK.txt` is generated automatically by `fetch_threats.py` from the public
+ThreatDefence `agentic-attack-detections` IOC CSV:
+
+`https://raw.githubusercontent.com/ThreatDefence/agentic-attack-detections/main/iocs/indicators.csv`
+
+The collector includes only records where:
+- `type` is `ipv4`;
+- `confidence` is `medium` or `high`;
+- `framework` contains `artex`, `pentagi`, or `cyberstrikeai`;
+- `review_by` is present and has not expired;
+- the value is a globally routable IPv4 address.
+
+The output contains one IPv4 address per line, without comments or metadata, for use as a
+Sophos IPv4 third-party threat feed:
+
+`https://raw.githubusercontent.com/kennybayram/SOC-feeds/main/AI_FRAMEWORK_BLOCK.txt`
+
+The existing `threat_ip.txt`, `threat_domain.txt`, `threat_url.txt`, and `threat_hash.txt`
+generation remains unchanged.
+
+**Source note:** This integration uses the public ThreatDefence CSV. SOCRadar and Shadowserver
+are not silently treated as active sources: their machine-readable exports/reports must be
+provided and their exact formats integrated separately. The SOCRadar information page alone
+is not a verified feed endpoint, and Shadowserver report access may require an authorized account.
