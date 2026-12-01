@@ -8,6 +8,7 @@
   <b>[ 🇹🇷 Türkçe | 🇬🇧 English | 🇩🇪 Deutsch | 🇳🇱 Nederlands | 🇫🇷 Français | 🇮🇹 Italiano | 🇳🇴 Norsk | 🇸🇪 Svenska | 🇫🇮 Suomi ]</b>
 </p>
 
+
 ---
 
 ## 🇹🇷 Türkçe
