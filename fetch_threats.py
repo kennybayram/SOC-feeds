@@ -378,6 +378,25 @@ def fetch_threatdefence_exposure_blocklist():
             print("[-] Henüz son başarılı AI_EXPOSURE_BLOCK.txt bulunmuyor.")
 
 
+def count_ip_feed_entries(filename):
+    """Count valid IPv4 entries in a plain IP feed (ignore blanks/comments)."""
+    if not os.path.exists(filename):
+        return 0
+    count = 0
+    with open(filename, "r", encoding="utf-8") as feed:
+        for line in feed:
+            value = line.strip()
+            if not value or value.startswith("#"):
+                continue
+            try:
+                parsed = ipaddress.ip_address(value)
+            except ValueError:
+                continue
+            if parsed.version == 4:
+                count += 1
+    return count
+
+
 def update_readme_stats():
     readme_path = "README.md"
     if not os.path.exists(readme_path):
@@ -385,18 +404,34 @@ def update_readme_stats():
         return
 
     print("[*] README.md canlı istatistikleri güncelleniyor...")
-    
     with open(readme_path, "r", encoding="utf-8") as f:
         content = f.read()
 
-    stats_block = f"\n\n> **Live Statistics:** 🌐 IP: `{len(ips):,}` | 🗂️ Domain: `{len(domains):,}` | 🔗 URL: `{len(urls):,}` | 🔑 Hash: `{len(hashes):,}`"
+    ai_framework_count = count_ip_feed_entries(OUTPUT_AI_FRAMEWORK)
+    ai_exposure_count = count_ip_feed_entries("AI_EXPOSURE_BLOCK.txt")
+    stats_block = (
+        f"> **Live Statistics:** 🌐 IP: `{len(ips):,}` | "
+        f"🗂️ Domain: `{len(domains):,}` | 🔗 URL: `{len(urls):,}` | "
+        f"🔑 Hash: `{len(hashes):,}` | 🤖 AI Agent IOC: `{ai_framework_count:,}` | "
+        f"🧠 AI Exposure: `{ai_exposure_count:,}`"
+    )
 
-    content = re.sub(r"\n\n> \*\*Live Statistics:\*\*.*", "", content)
-    content = content.replace("# SOC-FEEDS", f"# SOC-FEEDS{stats_block}")
+    # Replace only the statistics line; do not remove the remainder of README.
+    content, replacements = re.subn(
+        r"(?m)^> \*\*Live Statistics:\*\*.*$",
+        stats_block,
+        content,
+        count=1,
+    )
+    if replacements == 0:
+        content = content.replace("# SOC-FEEDS", "# SOC-FEEDS\n\n" + stats_block, 1)
 
-    with open(readme_path, "w", encoding="utf-8") as f:
+    with open(readme_path, "w", encoding="utf-8", newline="\n") as f:
         f.write(content)
-    print("[✓] README.md istatistikleri başarıyla işlendi.")
+    print(
+        "[✓] README.md sayaçları güncellendi: "
+        f"AI Agent IOC={ai_framework_count}, AI Exposure={ai_exposure_count}"
+    )
 
 def save_outputs():
     print("[*] Tüm veriler işleniyor ve çıktı dosyaları yazılıyor...")
