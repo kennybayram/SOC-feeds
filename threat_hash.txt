@@ -1,7 +1,7 @@
 # ==========================================================
 # SOC-FEEDS INTELLIGENCE REPORT
-# Last Updated: 2026-12-04T22:40:47.102101+00:00 UTC
-# Total Records: 538228
+# Last Updated: 2026-12-05T03:50:14.789448+00:00 UTC
+# Total Records: 538233
 # ==========================================================
 
 0000037e85e02777b193ec49c85d662f  # Sources: [MISP CIRCL OSINT Hashes, MISP CIRCL OSINT Hashes (Scan)]
@@ -13030,6 +13030,7 @@
 0622d6916f1dfd802f483efb302dcef3  # Sources: [MISP CIRCL OSINT Hashes, MISP CIRCL OSINT Hashes (Scan)]
 0622e4c1d6b41338a5907c4b3b519c2a  # Sources: [MISP CIRCL OSINT Hashes, MISP CIRCL OSINT Hashes (Scan)]
 0623328e837e2755fbdab0fe6683ba2f  # Sources: [MISP CIRCL OSINT Hashes, MISP CIRCL OSINT Hashes (Scan)]
+06233992435126380460316665470075  # Sources: [OpenPhish (Scan)]
 062390f284404aad15812dad14053d1e  # Sources: [MISP CIRCL OSINT Hashes, MISP CIRCL OSINT Hashes (Scan)]
 0623ac866acc2ea31b83b75cd3a161a3  # Sources: [MISP CIRCL OSINT Hashes, MISP CIRCL OSINT Hashes (Scan)]
 0623bb0713cd321b3d4d908b838ecf15  # Sources: [MISP CIRCL OSINT Hashes, MISP CIRCL OSINT Hashes (Scan)]
@@ -35041,6 +35042,7 @@
 108aeee16b799b4aad116d183584626c  # Sources: [MISP CIRCL OSINT Hashes, MISP CIRCL OSINT Hashes (Scan)]
 108b1757d001edd6738ced3c7e819b41  # Sources: [MISP CIRCL OSINT Hashes, MISP CIRCL OSINT Hashes (Scan)]
 108b6d8e3a821fba63e25da3f90664f6  # Sources: [MISP CIRCL OSINT Hashes, MISP CIRCL OSINT Hashes (Scan)]
+108b7392d8f6f03c39b01d5079e4735a  # Sources: [OpenPhish (Scan)]
 108b9beab545a6b6fd293d1d72a24d74  # Sources: [MISP CIRCL OSINT Hashes, MISP CIRCL OSINT Hashes (Scan)]
 108babf8417bc70ba2852fc7964a9630  # Sources: [MISP CIRCL OSINT Hashes, MISP CIRCL OSINT Hashes (Scan)]
 108bb30d86b123d4ad2d5a6294462509  # Sources: [MISP CIRCL OSINT Hashes, MISP CIRCL OSINT Hashes (Scan)]
@@ -144246,6 +144248,7 @@
 4496bae210f712759c64b94d36434e15  # Sources: [MISP CIRCL OSINT Hashes, MISP CIRCL OSINT Hashes (Scan)]
 4496cf6dbfa572065d8fcbecdf9c4e44  # Sources: [MISP CIRCL OSINT Hashes, MISP CIRCL OSINT Hashes (Scan)]
 4496ec4dbedd5b9faa49e9e1af09f4cf  # Sources: [MISP CIRCL OSINT Hashes, MISP CIRCL OSINT Hashes (Scan)]
+44971076919986586143681178530162  # Sources: [OpenPhish (Scan)]
 44975d4415753f88fb53caf5829fb50a  # Sources: [MISP CIRCL OSINT Hashes, MISP CIRCL OSINT Hashes (Scan)]
 449760252936fd78a8406af7d5067133  # Sources: [MISP CIRCL OSINT Hashes, MISP CIRCL OSINT Hashes (Scan)]
 44979759fd10ccfcbb0b41e2cf7d4d77  # Sources: [MISP CIRCL OSINT Hashes, MISP CIRCL OSINT Hashes (Scan)]
@@ -149516,6 +149519,7 @@
 471721d266aa3a6eda970924ccaf16f1  # Sources: [MISP CIRCL OSINT Hashes, MISP CIRCL OSINT Hashes (Scan)]
 47172d1f3ee59a52c57150c1e67cceaf  # Sources: [MISP CIRCL OSINT Hashes, MISP CIRCL OSINT Hashes (Scan)]
 471739c79b78a20a9fd1af2e029e1dfa  # Sources: [MISP CIRCL OSINT Hashes, MISP CIRCL OSINT Hashes (Scan)]
+47175274959205650588573124541520  # Sources: [OpenPhish (Scan)]
 4717884a093c0c12783c17d4634076dc  # Sources: [MISP CIRCL OSINT Hashes, MISP CIRCL OSINT Hashes (Scan)]
 4717d029b91892ed0ed9c647bb352c57  # Sources: [MISP CIRCL OSINT Hashes, MISP CIRCL OSINT Hashes (Scan)]
 4717eb9436f1c6a6bce87ba0ef81a22e  # Sources: [MISP CIRCL OSINT Hashes, MISP CIRCL OSINT Hashes (Scan)]
@@ -221359,6 +221363,7 @@
 6915cab119cc3f12fb5b4fc79950f9d3  # Sources: [MISP CIRCL OSINT Hashes, MISP CIRCL OSINT Hashes (Scan)]
 6915ebf37fc7a83ef0404fba91488f88  # Sources: [MISP CIRCL OSINT Hashes, MISP CIRCL OSINT Hashes (Scan)]
 6915f0633d3cbeab1aa1095420da3aa1  # Sources: [MISP CIRCL OSINT Hashes, MISP CIRCL OSINT Hashes (Scan)]
+69162b6797a5156e54a182633770bb54  # Sources: [OpenPhish (Scan)]
 69163457fd0c9e1bcd924795d2656bb4  # Sources: [MISP CIRCL OSINT Hashes, MISP CIRCL OSINT Hashes (Scan)]
 69164c7a91fd7bef2956a4d137f15d51  # Sources: [MISP CIRCL OSINT Hashes, MISP CIRCL OSINT Hashes (Scan)]
 6916a1cd75d05f115095a10d76584a9f  # Sources: [MISP CIRCL OSINT Hashes, MISP CIRCL OSINT Hashes (Scan)]
