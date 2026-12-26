@@ -1,7 +1,7 @@
 # ==========================================================
 # SOC-FEEDS INTELLIGENCE REPORT
-# Last Updated: 2026-12-26T16:32:29.432031+00:00 UTC
-# Total Records: 538028
+# Last Updated: 2026-12-26T20:21:07.609230+00:00 UTC
+# Total Records: 538027
 # ==========================================================
 
 0000037e85e02777b193ec49c85d662f  # Sources: [MISP CIRCL OSINT Hashes, MISP CIRCL OSINT Hashes (Scan)]
@@ -401848,7 +401848,6 @@ bf242a0a092ebd1f0676de4f9f4458c0  # Sources: [MISP CIRCL OSINT Hashes, MISP CIRC
 bf2441f1fcf416e04734f5ab12fc84a4  # Sources: [MISP CIRCL OSINT Hashes, MISP CIRCL OSINT Hashes (Scan)]
 bf244813e6146d204864ab8fbad6bf6c  # Sources: [MISP CIRCL OSINT Hashes, MISP CIRCL OSINT Hashes (Scan)]
 bf244babf18cdf15e02a5145671caf3c  # Sources: [MISP CIRCL OSINT Hashes, MISP CIRCL OSINT Hashes (Scan)]
-bf24647e843146a6a492b98bbb45b512  # Sources: [PhishTank (Scan)]
 bf24794ac6e54897cb4e59f68a57e060  # Sources: [MISP CIRCL OSINT Hashes, MISP CIRCL OSINT Hashes (Scan)]
 bf248ea637375050b0cdbc3e82ba856c  # Sources: [MISP CIRCL OSINT Hashes, MISP CIRCL OSINT Hashes (Scan)]
 bf24f9317b60428330b971fa0c803714  # Sources: [MISP CIRCL OSINT Hashes, MISP CIRCL OSINT Hashes (Scan)]
