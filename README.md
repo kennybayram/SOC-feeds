@@ -1,6 +1,6 @@
 # SOC-FEEDS
 
-> **Live Statistics:** 🌐 IP: `45,329` | 🗂️ Domain: `14,097` | 🔗 URL: `40,327` | 🔑 Hash: `538,026` | 🤖 AI Agent IOC: `188` | 🧠 AI Exposure: `7,498`
+> **Live Statistics:** 🌐 IP: `45,267` | 🗂️ Domain: `14,093` | 🔗 URL: `40,310` | 🔑 Hash: `538,025` | 🤖 AI Agent IOC: `188` | 🧠 AI Exposure: `7,498`
 
 ## 🛡️ Real-Time Open-Source Threat Intelligence & IoC Aggregator
 
