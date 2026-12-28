@@ -340,15 +340,17 @@ def fetch_threatdefence_exposure_blocklist():
         if not reader.fieldnames:
             raise ValueError("Exposure CSV başlığı bulunamadı")
         reader.fieldnames = [name.strip().lstrip("\ufeff") for name in reader.fieldnames]
-        if "address" not in reader.fieldnames:
+        if not {"address", "framework", "honeypot"}.issubset(reader.fieldnames):
             raise ValueError(
-                "Exposure CSV içinde 'address' sütunu bulunamadı; bulunan sütunlar: "
+                "Exposure CSV içinde address/framework/honeypot sütunları eksik; bulunan sütunlar: "
                 + ", ".join(reader.fieldnames)
             )
 
         rows_seen = 0
         for row in reader:
             rows_seen += 1
+            if (row.get("honeypot") or "").strip():
+                continue
             raw_ip = (row.get("address") or "").strip()
             try:
                 parsed_ip = ipaddress.ip_address(raw_ip)
@@ -376,6 +378,78 @@ def fetch_threatdefence_exposure_blocklist():
         print(f"[-] Exposure kaynağı alınamadı; son başarılı dosya korunuyor: {exc}")
         if not os.path.exists("AI_EXPOSURE_BLOCK.txt"):
             print("[-] Henüz son başarılı AI_EXPOSURE_BLOCK.txt bulunmuyor.")
+
+
+def build_block_txt():
+    """
+    block.txt = kaynaklardaki tüm IPv4'ler (honeypot, monitor, düşük güven,
+    süresi geçmiş kayıtlar dahil). Yalnızca özel ağ ve WHITELIST_IPS hariç.
+    Defensive Networks verisi: CC BY-NC 4.0, kaynak belirtilmeli, satılamaz.
+    """
+    td = "https://raw.githubusercontent.com/ThreatDefence/agentic-attack-detections/main/"
+    block = set()
+
+    def add(value):
+        try:
+            net = ipaddress.ip_network(value.strip(), strict=False)
+        except ValueError:
+            return
+        if net.version != 4:
+            return
+        if net.prefixlen < 16:
+            print(f"[!] Çok geniş aralık atlandı: {net}")
+            return
+        for ip in net:
+            if ip.is_global and str(ip) not in WHITELIST_IPS:
+                block.add(str(ip))
+
+    def add_text(text):
+        for line in text.splitlines():
+            line = line.split("#")[0]
+            for found in re.findall(r"(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?:/\d{1,2})?(?![\d.])", line):
+                add(found)
+
+    def get(url):
+        response = requests.get(url, timeout=(15, 90), headers={"User-Agent": "SOC-feeds"})
+        response.raise_for_status()
+        return response
+
+    def load(label, text):
+        before = len(block)
+        add_text(text)
+        print(f"[+] {label}: {len(block) - before} yeni IP")
+
+    try:
+        # ThreatDefence: tüm açık konsollar (honeypot dahil)
+        rows = csv.DictReader(io.StringIO(get(td + "exposure/consoles.csv").text.lstrip("\ufeff")))
+        load("consoles.csv", "\n".join(r.get("address") or "" for r in rows))
+
+        # ThreatDefence: tüm IP göstergeleri
+        rows = csv.DictReader(io.StringIO(get(td + "iocs/indicators.csv").text.lstrip("\ufeff")))
+        load("indicators.csv", "\n".join(
+            r.get("value") or "" for r in rows
+            if (r.get("type") or "").strip().lower().startswith("ip")))
+
+        load("feeds/ipv4.txt", get(td + "feeds/ipv4.txt").text)
+
+        # Defensive Networks: firewall/ klasöründeki tüm IP listeleri
+        listing = get("https://api.github.com/repos/Defensive-Networks/"
+                      "ARTEX_IOC_FEED/contents/firewall").json()
+        ip_files = [f for f in listing
+                    if f["type"] == "file" and "ip" in f["name"].lower()]
+        if not ip_files:
+            raise ValueError("firewall/ içinde IP dosyası bulunamadı")
+        for item in ip_files:
+            load(item["name"], get(item["download_url"]).text)
+    except Exception as exc:
+        print(f"[-] Kaynak alınamadı; block.txt değiştirilmedi: {exc}")
+        return
+
+    if not block:
+        print("[-] Hiç IP bulunamadı; block.txt değiştirilmedi")
+        return
+    atomic_write_ip_feed("block.txt", block)
+    print(f"[✓] block.txt yazıldı: {len(block)} benzersiz IPv4")
 
 
 def count_ip_feed_entries(filename):
@@ -465,4 +539,5 @@ if __name__ == "__main__":
     fetch_feeds()
     fetch_ai_framework_blocklist()
     fetch_threatdefence_exposure_blocklist()
+    build_block_txt()
     save_outputs()
